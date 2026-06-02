@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Food Rating Portal</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --dark: #2f3e46;
+            --light: #f8f9fa;
+            --border: #dee2e6;
+            --accent: #ffbc00;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1, h2 {
+            color: var(--dark);
+            margin-top: 0;
+        }
+
+        /* ROLE ACCESS CONTROL PANEL */
+        .role-selector {
+            background: #2f3e46;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .role-selector label {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .role-selector select {
+            padding: 8px 15px;
+            font-size: 15px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            background-color: white;
+            color: var(--dark);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .employee-section {
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 15px;
+        }
+
+        .emp-input-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .emp-input-container label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .score-summary-box {
+            background: linear-gradient(135deg, #2f3e46, #455a64);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .score-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--accent);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #newItemName {
+            flex: 1;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add { background-color: var(--secondary); color: white; }
+        .btn-add:hover { background-color: #3dbbb3; }
+        
+        .btn-save { background-color: var(--primary); color: white; width: 100%; margin-top: 20px; font-size: 18px; }
+        .btn-save:hover { background-color: #e55b5b; }
+
+        .btn-delete { background-color: #e63946; color: white; padding: 6px 12px; font-size: 14px; }
+        .btn-delete:hover { background-color: #c92a3a; }
+
+        .btn-clear { background-color: #6c757d; color: white; padding: 6px 12px; font-size: 14px; float: right; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        th { background-color: var(--light); font-weight: 600; }
+
+        .editable-name {
+            width: 90%;
+            padding: 8px 12px;
+            border: 1px solid #ced4da !important;
+            background-color: #ffffff !important;
+            border-radius: 4px;
+            font-size: 16px;
+            color: var(--dark);
+        }
+
+        .static-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            padding: 8px 12px;
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #ccc;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.1s;
+        }
+
+        .star-btn:hover { transform: scale(1.2); }
+        .star-btn.active { color: var(--accent); }
+
+        .history-section {
+            margin-top: 40px;
+            border-top: 2px dashed var(--border);
+            padding-top: 30px;
+        }
+
+        .history-card {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 5px;
+        }
+
+        .history-date {
+            font-weight: bold;
+            font-size: 16px;
+            color: #495057;
+        }
+
+        .history-avg-badge {
+            background-color: #2f3e46;
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .history-emp {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .history-item {
+            display: inline-block;
+            background: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin: 4px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍽️ Daily Food Rating Portal</h1>
+    
+    <div class="role-selector">
+        <label for="userRole">🔐 Select Portal View Access Mode:</label>
+        <select id="userRole" onchange="handleRoleChange()">
+            <option value="forwarder">Forwarder (Admin/Editor View)</option>
+            <option value="receiver" selected>Receiver (Voting Only View)</option>
+        </select>
+    </div>
+
+    <p style="color: #6c757d;">Enter employee details, choose 1-5 star ratings, and commit to the database logs.</p>
+
+    <div class="employee-section">
+        <div class="emp-input-container">
+            <label for="empName">Employee Name</label>
+            <input type="text" id="empName" placeholder="e.g. John Doe">
+        </div>
+        <div class="emp-input-container">
+            <label for="empCode">Employee Code</label>
+            <input type="text" id="empCode" placeholder="e.g. EMP-123">
+        </div>
+    </div>
+
+    <div class="score-summary-box" id="scoreSummaryBlock">
+        <div class="score-title">⭐ Today's Overall Daily Rating Score:</div>
+        <div class="score-value" id="overallScoreDisplay">0.00 / 5</div>
+    </div>
+
+    <div class="input-group" id="addItemBlock">
+        <input type="text" id="newItemName" placeholder="Enter food item name (e.g., Tacos, Pasta)...">
+        <button class="btn-add" type="button" onclick="addItem()">Add Item</button>
+    </div>
+
+    <h2>Today's Ratings</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Food Item Name</th>
+                <th>Rating (1-5)</th>
+                <th style="width: 80px;" id="actionHeader">Action</th>
+            </tr>
+        </thead>
+        <tbody id="foodTableBody">
+        </tbody>
+    </table>
+
+    <button class="btn-save" onclick="saveDailyRecord()">💾 Save Today's Data to Database</button>
+
+    <div class="history-section" id="databaseHistoryBlock">
+        <h2>
+            📜 Saved Daily Database Records
+            <button class="btn-clear" onclick="clearHistory()">Clear Database</button>
+        </h2>
+        <div id="historyLogs">
+        </div>
+    </div>
+</div>
+
+<script>
+    // System LocalStorage memory configurations
+    let foodItems = JSON.parse(localStorage.getItem('portal_items')) || [
+        { id: 1, name: 'Margherita Pizza', rating: 5 },
+        { id: 2, name: 'Grilled Chicken Salad', rating: 5 }
+    ];
+    let dailyDatabase = JSON.parse(localStorage.getItem('portal_database')) || [];
+
+    // Initialize layout configurations
+    handleRoleChange();
+
+    // Trigger explicit view toggles based on role selected
+    function handleRoleChange() {
+        const role = document.getElementById('userRole').value;
+        
+        const scoreBlock = document.getElementById('scoreSummaryBlock');
+        const addBlock = document.getElementById('addItemBlock');
+        const historyBlock = document.getElementById('databaseHistoryBlock');
+        const actionHeader = document.getElementById('actionHeader');
+
+        if(role === 'receiver') {
+            // Hide administrative controls from Receiver
+            scoreBlock.style.display = 'none';
+            addBlock.style.display = 'none';
+            historyBlock.style.display = 'none';
+            actionHeader.style.display = 'none';
+        } else {
+            // Show administrative features to Forwarder
+            scoreBlock.style.display = 'flex';
+            addBlock.style.display = 'flex';
+            historyBlock.style.display = 'block';
+            actionHeader.style.display = 'table-cell';
+            renderHistory();
+        }
+        renderActiveTable();
+    }
+
+    // Calculate overall mathematical mean score
+    function calculateOverallScore() {
+        if (foodItems.length === 0) return "0.00";
+        const sum = foodItems.reduce((total, item) => total + item.rating, 0);
+        return (sum / foodItems.length).toFixed(2);
+    }
+
+    // Update real-time metric score widget text
+    function updateScoreDisplay() {
+        const score = calculateOverallScore();
+        document.getElementById('overallScoreDisplay').textContent = `${score} / 5`;
+    }
+
+    // Renders active interactive dynamic matrix table
+    function renderActiveTable() {
+        const tbody = document.getElementById('foodTableBody');
+        const role = document.getElementById('userRole').value;
+        tbody.innerHTML = '';
+
+        if(foodItems.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#999;">No items added yet. Switch to Forwarder mode to add items!</td></tr>`;
+            updateScoreDisplay();
+            return;
+        }
+
+        foodItems.forEach(item => {
+            const tr = document.createElement('tr');
+            
+            // Name Column: Render input box for forwarder, static bold text for receiver
+            const nameTd = document.createElement('td');
+            if (role === 'forwarder') {
+                nameTd.innerHTML = `<input type="text" class="editable-name" value="${item.name}" oninput="updateItemName(${item.id}, this.value)">`;
+            } else {
+                nameTd.innerHTML = `<div class="static-name">${item.name}</div>`;
+            }
+            
+            // Star selection node system (1-5 point scales)
+            const ratingTd = document.createElement('td');
+            const ratingGroup = document.createElement('div');
+            ratingGroup.className = 'rating-group';
+            
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('button');
+                star.type = "button";
+                star.className = `star-btn ${i <= item.rating ? 'active' : ''}`;
+                star.innerHTML = '★';
+                star.onclick = () => updateItemRating(item.id, i);
+                ratingGroup.appendChild(star);
+            }
+            ratingTd.appendChild(ratingGroup);
+
+            tr.appendChild(nameTd);
+            tr.appendChild(ratingTd);
+
+            // Action Column: Only added if current user is Forwarder
+            if (role === 'forwarder') {
+                const actionTd = document.createElement('td');
+                actionTd.innerHTML = `<button type="button" class="btn-delete" onclick="deleteItem(${item.id})">Remove</button>`;
+                tr.appendChild(actionTd);
+            }
+
+            tbody.appendChild(tr);
+        });
+
+        localStorage.setItem('portal_items', JSON.stringify(foodItems));
+        updateScoreDisplay();
+    }
+
+    // Process new data insertion configurations
+    function addItem() {
+        const input = document.getElementById('newItemName');
+        const name = input.value.trim();
+        
+        if (!name) {
+            alert('Please enter a food name!');
+            return;
+        }
+
+        const newItem = {
+            id: Date.now(),
+            name: name,
+            rating: 5
+        };
+
+        foodItems.push(newItem);
+        localStorage.setItem('portal_items', JSON.stringify(foodItems));
+        
+        input.value = ''; 
+        renderActiveTable(); 
+    }
+
+    // Listen for Enter key on the add food input field
+    document.getElementById('newItemName').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            addItem();
+        }
+    });
+
+    // Dynamic instant live-updating tracking logic
+    function updateItemName(id, newName) {
+        const item = foodItems.find(i => i.id === id);
+        if (item) {
+            item.name = newName;
+            localStorage.setItem('portal_items', JSON.stringify(foodItems));
+        }
+    }
+
+    // Numeric assignment ranking modifications
+    function updateItemRating(id, rating) {
+        const item = foodItems.find(i => i.id === id);
+        if (item) item.rating = rating;
+        renderActiveTable();
+    }
+
+    // Clean tracking metrics row
+    function deleteItem(id) {
+        foodItems = foodItems.filter(i => i.id !== id);
+        renderActiveTable();
+    }
+
+    // Commit dataset configurations to local log index
+    function saveDailyRecord() {
+        const empName = document.getElementById('empName').value.trim();
+        const empCode = document.getElementById('empCode').value.trim();
+
+        if(!empName || !empCode) {
+            return alert("Please fill in both Employee Name and Employee Code before saving!");
+        }
+
+        if(foodItems.length === 0) {
+            return alert("Nothing to save! No food items found.");
+        }
+
+        const timestamp = new Date();
+        const formattedDate = timestamp.toLocaleDateString('en-US', { 
+            weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+            hour: '2-digit', minute:'2-digit' 
+        });
+
+        const snapshot = foodItems.map(item => ({ name: item.name, rating: item.rating }));
+        const averageCalculated = calculateOverallScore();
+
+        dailyDatabase.unshift({
+            id: Date.now(),
+            date: formattedDate,
+            employeeName: empName,
+            employeeCode: empCode,
+            overallScore: averageCalculated,
+            records: snapshot
+        });
+
+        localStorage.setItem('portal_database', JSON.stringify(dailyDatabase));
+        
+        // Reset employee tracking field items
+        document.getElementById('empName').value = '';
+        document.getElementById('empCode').value = '';
+        
+        alert("🎉 Your ratings have been successfully recorded in the system!");
+        handleRoleChange(); // Re-sync active panel states cleanly
+    }
+
+    // Print historic storage rows (Visible to Forwarders only)
+    function renderHistory() {
+        const historyContainer = document.getElementById('historyLogs');
+        if(!historyContainer) return;
+        historyContainer.innerHTML = '';
+
+        if(dailyDatabase.length === 0) {
+            historyContainer.innerHTML = `<p style="color:#999; text-align:center;">No historic database entries found.</p>`;
+            return;
+        }
+
+        dailyDatabase.forEach(log => {
+            const div = document.createElement('div');
+            div.className = 'history-card';
+            
+            let itemsHtml = '';
+            log.records.forEach(rec => {
+                itemsHtml += `<span class="history-item"><strong>${rec.name}</strong>: ${'★'.repeat(rec.rating)}${'☆'.repeat(5-rec.rating)}</span>`;
+            });
+
+            div.innerHTML = `
+                <div class="history-header">
+                    <div class="history-date">📅 Record Date: ${log.date}</div>
+                    <div class="history-avg-badge">Rating: ${log.overallScore || "0.00"}/5</div>
+                </div>
+                <div class="history-emp">👤 Submitted By: ${log.employeeName} (${log.employeeCode})</div>
+                <div>${itemsHtml}</div>
+            `;
+            historyContainer.appendChild(div);
+        });
+    }
+
+    // Purge memory block execution process
+    function clearHistory() {
+        if(confirm("Are you sure you want to permanently clear all database entries?")) {
+            dailyDatabase = [];
+            localStorage.setItem('portal_database', JSON.stringify(dailyDatabase));
+            renderHistory();
+        }
+    }
+</script>
+
+</body>
+</html>
